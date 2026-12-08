@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>ABAP Toolbox demo video relay</title>
+<meta name="robots" content="noindex"></head>
+<body>
+<!-- Hands the public demo video to an x.com page that embeds this one, so it can be attached to a post.
+     It sends nothing but the video file below, and only to https://x.com. -->
+<p>ABAP Toolbox demo video: <a href="abap-toolbox-demo.mp4">abap-toolbox-demo.mp4</a></p>
+<script>
+(async () => {
+  if (window.parent === window) return;
+  window.parent.postMessage({ kind: 'abap-demo-ready' }, 'https://x.com');
+  const res = await fetch('abap-toolbox-demo.mp4');
+  const buf = await res.arrayBuffer();
+  window.parent.postMessage({ kind: 'abap-demo', name: 'abap-toolbox-demo.mp4', type: 'video/mp4', buf }, 'https://x.com', [buf]);
+})();
+</script>
+</body></html>
