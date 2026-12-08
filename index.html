@@ -245,7 +245,7 @@ footer a { color: var(--foreground); text-underline-offset: 3px; }
     <section class="panel card" id="panel-modernize" role="tabpanel" aria-labelledby="tab-modernize" hidden>
       <div class="card-header">
         <h2 class="card-title">Classic Open SQL to strict ABAP SQL (7.40+)</h2>
-        <p class="card-desc">Adds commas to field lists, escapes host variables with @ in WHERE, INTO and UP TO, and moves INTO to the end. Comments and string literals are left alone. Unprefixed names after a comparison are treated as host variables, so check column-to-column comparisons.</p>
+        <p class="card-desc">Adds commas to field lists, escapes host variables with @ in WHERE, INTO and UP TO, and moves INTO to the end with UP TO and OFFSET after it, as the ABAP documentation requires. Comments and string literals are left alone. Unprefixed names after a comparison are treated as host variables, so check column-to-column comparisons.</p>
       </div>
       <div class="card-content">
         <div class="editors">
@@ -843,30 +843,51 @@ function escapeHostVariables(stmt) {
   return rebuild(stmt, edits);
 }
 
-/** Move the INTO/APPENDING clause to the end of the statement (just before the period). */
+/**
+ * Put the INTO/APPENDING clause last, followed by UP TO n ROWS and OFFSET n.
+ * SAP ABAP Keyword Documentation (SELECT): "The INTO clause ... must be specified as the final clause of the
+ * SELECT statement and the optional additions UP TO, OFFSET, and abap_options must be specified after the INTO clause."
+ */
 function moveIntoToEnd(stmt) {
-  const toks = tokenize(stmt);
-  const c = code(toks);
-  const intoIdx = c.findIndex(t => t.kind === 'word' && ['INTO', 'APPENDING'].includes(up(t)));
-  if (intoIdx === -1) return stmt;
+  const c = code(tokenize(stmt));
   const period = [...c].reverse().find(t => t.kind === 'punct' && t.text === '.');
   if (!period) return stmt;
-  let endIdx = intoIdx + 1;
-  while (endIdx < c.length) {
-    const t = c[endIdx];
-    if (t === period) break;
-    if (t.kind === 'word' && CLAUSE_START.has(up(t)) && !INTO_KEYWORDS.has(up(t))) break;
-    endIdx++;
+  const body = c.filter(t => t.start < period.start);
+  const W = i => (body[i] && body[i].kind === 'word' ? up(body[i]) : '');
+  const spans = [];
+  for (let i = 0; i < body.length; i++) {
+    const w = W(i);
+    if (w === 'INTO' || w === 'APPENDING') {
+      let j = i + 1;
+      while (j < body.length) { const u = W(j); if (u && CLAUSE_START.has(u) && !INTO_KEYWORDS.has(u)) break; j++; }
+      spans.push({ kind: 'into', from: i, to: j - 1 }); i = j - 1;
+    } else if (w === 'UP' && W(i + 1) === 'TO') {
+      let j = i + 2; while (j < body.length - 1 && W(j) !== 'ROWS') j++;
+      spans.push({ kind: 'upto', from: i, to: j }); i = j;
+    } else if (w === 'OFFSET' && i + 1 < body.length) {
+      spans.push({ kind: 'offset', from: i, to: i + 1 }); i += 1;
+    }
   }
-  if (c[endIdx] === period) return stmt; // already last
-  const clauseStart = c[intoIdx].start;
-  const clauseEnd = c[endIdx - 1].end;
-  let wsStart = clauseStart; while (wsStart > 0 && /\s/.test(stmt[wsStart - 1])) wsStart--;
-  const ws = stmt.slice(wsStart, clauseStart);
-  const clause = stmt.slice(clauseStart, clauseEnd);
-  const before = stmt.slice(0, wsStart);
-  const middle = stmt.slice(clauseEnd, period.start).replace(/\s+$/, '');
-  return `${before}${middle}${ws}${clause}${stmt.slice(period.start)}`;
+  const into = spans.find(sp => sp.kind === 'into');
+  if (!into) return stmt;
+  const ORDER = ['into', 'upto', 'offset'];
+  const wanted = [...spans].sort((x, y) => ORDER.indexOf(x.kind) - ORDER.indexOf(y.kind));
+  const byPos = [...spans].sort((x, y) => x.from - y.from);
+  const contiguous = byPos.every((sp, k) => k === 0 || sp.from === byPos[k - 1].to + 1);
+  if (byPos.every((sp, k) => sp === wanted[k]) && contiguous && byPos.at(-1).to === body.length - 1) return stmt;
+
+  const text = sp => stmt.slice(body[sp.from].start, body[sp.to].end);
+  const cuts = byPos.map(sp => {
+    const e = body[sp.to].end; let b = body[sp.from].start;
+    while (b > 0 && /\s/.test(stmt[b - 1])) b--;
+    return { sp, b, e, ws: stmt.slice(b, body[sp.from].start) };
+  });
+  let head = stmt.slice(0, period.start);
+  for (const cut of [...cuts].reverse()) head = head.slice(0, cut.b) + head.slice(cut.e);
+  head = head.replace(/\s+$/, '');
+  const intoWs = cuts.find(cut => cut.sp === into).ws || ' ';
+  const tail = wanted.map((sp, k) => (k === 0 ? intoWs : ' ') + text(sp)).join('');
+  return `${head}${tail}${stmt.slice(period.start)}`;
 }
 
 /** Find every SELECT statement in a source and convert it to strict syntax. */

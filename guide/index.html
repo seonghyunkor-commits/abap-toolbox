@@ -177,7 +177,7 @@ TYPES ty_t_mara TYPE STANDARD TABLE OF ty_s_mara WITH DEFAULT KEY.
 <ol>
 <li>Adds commas to the field list (<code>SELECT a b c</code> becomes <code>SELECT a, b, c</code>). Aggregates and <code>AS</code> aliases count as one field.</li>
 <li>Escapes host variables with <code>@</code>: the right-hand side of comparisons in WHERE, HAVING and ON, the target of INTO and APPENDING, <code>FOR ALL ENTRIES IN</code>, and <code>UP TO n ROWS</code>. Inline <code>DATA(...)</code> becomes <code>@DATA(...)</code>.</li>
-<li>Moves the INTO or APPENDING clause to the end of the statement.</li>
+<li>Moves the INTO or APPENDING clause to the end of the statement, followed by <code>UP TO n ROWS</code> and <code>OFFSET n</code>. This is the order the ABAP Keyword Documentation requires once INTO is the last clause.</li>
 </ol>
 <p>What it leaves alone: comments (<code>*</code> and <code>&quot;</code>), string literals, statements that already contain <code>@</code> (treated as strict already), column references such as <code>mara~meins</code>, literals and numbers.</p>
 <p><strong>Check this.</strong> An unprefixed name on the right of a comparison is treated as a host variable. If a statement compares two columns, as in <code>WHERE a = b</code>, remove the <code>@</code> it adds. Dynamic WHERE clauses <code>( lv_where )</code> are not changed.</p>
