@@ -175,7 +175,7 @@ TYPES ty_t_mara TYPE STANDARD TABLE OF ty_s_mara WITH DEFAULT KEY.
 <p>Converts pre-7.40 Open SQL to strict ABAP SQL. You can paste a whole program: only SELECT statements change.</p>
 <p>What it does:</p>
 <ol>
-<li>Adds commas to the field list (<code>SELECT a b c</code> becomes <code>SELECT a, b, c</code>). Aggregates and <code>AS</code> aliases count as one field.</li>
+<li>Adds commas to the field list (<code>SELECT a b c</code> becomes <code>SELECT a, b, c</code>) and to ORDER BY and GROUP BY column lists. Aggregates and <code>AS</code> aliases count as one field, and ASCENDING or DESCENDING stays with its column.</li>
 <li>Escapes host variables with <code>@</code>: the right-hand side of comparisons in WHERE, HAVING and ON, the target of INTO and APPENDING, <code>FOR ALL ENTRIES IN</code>, and <code>UP TO n ROWS</code>. Inline <code>DATA(...)</code> becomes <code>@DATA(...)</code>.</li>
 <li>Moves the INTO or APPENDING clause to the end of the statement, followed by <code>UP TO n ROWS</code> and <code>OFFSET n</code>. This is the order the ABAP Keyword Documentation requires once INTO is the last clause.</li>
 </ol>

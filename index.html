@@ -245,7 +245,7 @@ footer a { color: var(--foreground); text-underline-offset: 3px; }
     <section class="panel card" id="panel-modernize" role="tabpanel" aria-labelledby="tab-modernize" hidden>
       <div class="card-header">
         <h2 class="card-title">Classic Open SQL to strict ABAP SQL (7.40+)</h2>
-        <p class="card-desc">Adds commas to field lists, escapes host variables with @ in WHERE, INTO and UP TO, and moves INTO to the end with UP TO and OFFSET after it, as the ABAP documentation requires. Comments and string literals are left alone. Unprefixed names after a comparison are treated as host variables, so check column-to-column comparisons.</p>
+        <p class="card-desc">Adds commas to field, ORDER BY and GROUP BY lists, escapes host variables with @ in WHERE, INTO and UP TO, and moves INTO to the end with UP TO and OFFSET after it, as the ABAP documentation requires. Comments and string literals are left alone. Unprefixed names after a comparison are treated as host variables, so check column-to-column comparisons.</p>
       </div>
       <div class="card-content">
         <div class="editors">
@@ -794,6 +794,41 @@ function addSelectCommas(stmt) {
   return rebuild(stmt, fieldEnds.map(at => ({ at, insert: ',' })));
 }
 
+const ORDER_MODIFIERS = new Set(['ASCENDING', 'DESCENDING', 'NULLS', 'FIRST', 'LAST']);
+const LIST_END = new Set(['INTO', 'APPENDING', 'UP', 'OFFSET', 'HAVING', 'ORDER', 'GROUP', 'WHERE', 'FROM', 'FIELDS',
+  'BYPASSING', 'CONNECTION', 'CLIENT', 'UNION', 'INTERSECT', 'EXCEPT', 'PACKAGE', 'FOR']);
+
+/**
+ * Separate ORDER BY and GROUP BY column lists with commas.
+ * SAP ABAP Keyword Documentation (SELECT, ORDER BY / GROUP BY): blank-separated columns are an obsolete form;
+ * "Commas must be used, however, in the strict modes of the syntax check".
+ */
+function addOrderGroupCommas(stmt) {
+  const c = code(tokenize(stmt));
+  const edits = [];
+  for (let i = 0; i + 1 < c.length; i++) {
+    const w = c[i].kind === 'word' ? up(c[i]) : '';
+    if (!((w === 'ORDER' || w === 'GROUP') && c[i + 1].kind === 'word' && up(c[i + 1]) === 'BY')) continue;
+    let j = i + 2;
+    const items = [];
+    let plain = true;
+    while (j < c.length) {
+      const t = c[j];
+      if (t.kind === 'punct' && t.text === '.') break;
+      if (t.kind === 'word' && LIST_END.has(up(t))) break;
+      if (t.kind === 'punct' && (t.text === ',' || t.text === '(')) { plain = false; break; }
+      if (t.kind === 'word' && up(t) === 'PRIMARY') { plain = false; break; }
+      if (t.kind === 'word' && ORDER_MODIFIERS.has(up(t)) && items.length) items[items.length - 1] = t;
+      else if (t.kind === 'word') items.push(t);
+      else { plain = false; break; }
+      j++;
+    }
+    if (plain && items.length > 1) items.slice(0, -1).forEach(t => edits.push({ at: t.end, insert: ',' }));
+    i = j - 1;
+  }
+  return edits.length ? rebuild(stmt, edits) : stmt;
+}
+
 /** Prefix host variables with @ in WHERE/HAVING/ON, INTO/APPENDING, FOR ALL ENTRIES and UP TO ... ROWS. */
 function escapeHostVariables(stmt) {
   const toks = tokenize(stmt);
@@ -909,6 +944,7 @@ function modernizeSelect(src) {
   for (const [from, to] of ranges.reverse()) {
     let stmt = src.slice(from, to);
     stmt = addSelectCommas(stmt);
+    stmt = addOrderGroupCommas(stmt);
     if (!stmt.includes('@')) stmt = escapeHostVariables(stmt);
     stmt = moveIntoToEnd(stmt);
     out = out.slice(0, from) + stmt + out.slice(to);
