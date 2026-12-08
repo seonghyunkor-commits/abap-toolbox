@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABAP Toolbox User Guide</title>
+<meta name="claude:search" content="User guide for ABAP Toolbox, a browser tool for SAP ABAP developers. Explains how to paste SE11 structures to get TYPES declarations and ALV field catalogs, turn SE16 rows into VALUE #( ) test data, convert classic SELECT statements to strict ABAP SQL, normalise keyword case, and activate a Pro license key. Clean documentation page in the shadcn/ui style, like a product manual.">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: one reading column, docs-site style, shadcn/ui zinc tokens. */
+  --background: #ffffff; --foreground: #09090b; --muted: #f4f4f5; --muted-foreground: #71717a; --border: #e4e4e7; --primary: #18181b; --radius: 0.625rem;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; --font-mono: "Geist Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --background: #09090b; --foreground: #fafafa; --muted: #18181b; --muted-foreground: #a1a1aa; --border: #27272a; --primary: #fafafa; color-scheme: dark; } }
+:root[data-theme="dark"] { --background: #09090b; --foreground: #fafafa; --muted: #18181b; --muted-foreground: #a1a1aa; --border: #27272a; --primary: #fafafa; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 15px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 48px 24px 80px; }
+h1 { font-size: 34px; line-height: 1.2; font-weight: 700; letter-spacing: -0.03em; margin: 0 0 8px; text-wrap: balance; }
+h1 + p { color: var(--muted-foreground); margin: 0 0 8px; font-size: 14px; }
+h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 48px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); text-wrap: balance; }
+h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin: 28px 0 8px; }
+p, li { max-width: 68ch; }
+ul, ol { padding-left: 22px; }
+li { margin: 4px 0; }
+a { color: var(--foreground); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--muted); border: 1px solid var(--border); padding: 1px 5px; border-radius: 5px; }
+pre { background: var(--muted); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 14px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: block; overflow-x: auto; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted-foreground); font-weight: 500; background: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+strong { font-weight: 600; }
+@media (max-width: 600px) { .wrap { padding: 28px 16px 56px; } h1 { font-size: 28px; } }
+@media print { .wrap { padding: 0; max-width: none; } h2 { break-after: avoid; } pre, table { break-inside: avoid; } a { text-decoration: none; } }
+</style>
+</head>
+<body><main class="wrap">
+<h1>ABAP Toolbox User Guide</h1>
+<p>Version 0.1 · December 2026</p>
+<p>ABAP Toolbox turns what you copy out of SAP into clean ABAP code, in your browser. There is nothing to install, and nothing you paste leaves your machine.</p>
+<h2>1. Getting started</h2>
+<ul>
+<li><strong>Open the app</strong>: <a href="https://seonghyunkor-commits.github.io/abap-toolbox/">https://seonghyunkor-commits.github.io/abap-toolbox/</a> (the link is also in your receipt email and on the product page).</li>
+<li><strong>Browsers</strong>: current Chrome, Edge, Firefox and Safari. Phones work too.</li>
+<li><strong>Layout</strong>: pick a tool from the tabs. Input goes on the left, ABAP comes out on the right and updates as you type.</li>
+<li><strong>Copy</strong> sits above the output, <strong>Clear</strong> above the input. The counter next to the output title shows how many fields, rows or lines were converted.</li>
+<li><strong>Theme</strong> follows your system&#39;s light or dark setting.</li>
+</ul>
+<p>Each tab opens with sample data. Clear it and paste your own.</p>
+<h2>2. DDIC to TYPES</h2>
+<p>Turns an SE11 structure or table into a TYPES declaration or an ALV field catalog.</p>
+<h3>What you can paste</h3>
+<p><strong>A. SE11 field list.</strong> Open the structure or table in SE11, select the rows on the Fields tab, copy (Ctrl+C) and paste. Header lines are fine. The expected columns are <code>Field, Key, Data element, Data Type, Length, Decimal, Short Description</code>; layouts without the Key column are read too.</p>
+<p><strong>B. One field per line</strong>: <code>name type length [decimals] [description]</code></p>
+<pre><code>matnr char 40 Material Number
+menge dec 13 3 Quantity
+kunnr TYPE kunnr
+</code></pre>
+<p><strong>C. An existing TYPES block.</strong> <code>BEGIN OF</code> and <code>END OF</code> lines are skipped and the components are read.</p>
+<h3>Options</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Output</td>
+<td><code>TYPES declaration</code>, <code>Field catalog, VALUE #( )</code> or <code>Field catalog, APPEND</code></td>
+</tr>
+<tr>
+<td>Structure type name</td>
+<td>For example <code>ty_s_mara</code>. The table type is derived by turning <code>ty_s_</code> into <code>ty_t_</code></td>
+</tr>
+<tr>
+<td>Prefer data elements</td>
+<td>On: <code>matnr TYPE matnr</code>. Off: built-in types such as <code>matnr TYPE c LENGTH 40</code></td>
+</tr>
+<tr>
+<td>ref_table</td>
+<td>When filled, the field catalog gets <code>ref_table</code> and <code>ref_field</code> (for F4 help and unit or currency references)</td>
+</tr>
+</tbody></table>
+<h3>Built-in type mapping</h3>
+<table>
+<thead>
+<tr>
+<th>DDIC</th>
+<th>ABAP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CHAR n, UNIT, CLNT, CUKY, LANG</td>
+<td><code>c LENGTH n</code> (3, 3, 5, 1)</td>
+</tr>
+<tr>
+<td>NUMC n</td>
+<td><code>n LENGTH n</code></td>
+</tr>
+<tr>
+<td>DEC, QUAN, CURR n,m</td>
+<td><code>p LENGTH ⌊n/2⌋+1 DECIMALS m</code></td>
+</tr>
+<tr>
+<td>DATS, TIMS</td>
+<td><code>d</code>, <code>t</code></td>
+</tr>
+<tr>
+<td>INT1, INT2, INT4, INT8</td>
+<td><code>int1</code>, <code>int2</code>, <code>i</code>, <code>int8</code></td>
+</tr>
+<tr>
+<td>FLTP, STRING, RAWSTRING</td>
+<td><code>f</code>, <code>string</code>, <code>xstring</code></td>
+</tr>
+<tr>
+<td>RAW n</td>
+<td><code>x LENGTH n</code></td>
+</tr>
+</tbody></table>
+<h3>Example output</h3>
+<pre><code class="language-abap">TYPES: BEGIN OF ty_s_mara,
+         matnr TYPE matnr,
+         mtart TYPE mtart,
+       END OF ty_s_mara.
+TYPES ty_t_mara TYPE STANDARD TABLE OF ty_s_mara WITH DEFAULT KEY.
+</code></pre>
+<pre><code class="language-abap">lt_fcat = VALUE #(
+  ( fieldname = &#39;MATNR&#39; coltext = &#39;Material Number&#39; key = abap_true )
+  ( fieldname = &#39;MTART&#39; coltext = &#39;Material Type&#39; )
+).
+</code></pre>
+<h2>3. Test data</h2>
+<p>Turns SE16 or SE16N output, or an Excel range, into a <code>VALUE</code> constructor for ABAP Unit fixtures.</p>
+<ul>
+<li>The first line holds the field names; every other line is a row.</li>
+<li>Tab, comma, semicolon and pipe separators are detected. Commas inside double-quoted cells are handled.</li>
+<li>Field names become lower-case ABAP identifiers (<code>Material Number</code> becomes <code>material_number</code>).</li>
+<li>Values: integers (<code>42</code>, <code>-7</code>, <code>0</code>) stay bare. Everything else, including decimals and leading-zero keys such as <code>000001</code>, is quoted. Apostrophes are doubled. Empty cells are left out.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Variable</td>
+<td><code>lt_mara</code></td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>ty_t_mara</code>. Leave empty for <code>#</code> (inferred type)</td>
+</tr>
+<tr>
+<td>Inline DATA( )</td>
+<td>On: <code>DATA(lt_mara) = VALUE ...</code>. Off: <code>lt_mara = VALUE ...</code></td>
+</tr>
+<tr>
+<td>First row as structure</td>
+<td>One row into a structure: <code>DATA(ls_x) = VALUE ty_s_x( a = 1 b = &#39;foo&#39; ).</code></td>
+</tr>
+<tr>
+<td>Quote everything</td>
+<td>Quotes numbers too, which is safest for NUMC and CHAR fields</td>
+</tr>
+</tbody></table>
+<h2>4. Strict SQL</h2>
+<p>Converts pre-7.40 Open SQL to strict ABAP SQL. You can paste a whole program: only SELECT statements change.</p>
+<p>What it does:</p>
+<ol>
+<li>Adds commas to the field list (<code>SELECT a b c</code> becomes <code>SELECT a, b, c</code>). Aggregates and <code>AS</code> aliases count as one field.</li>
+<li>Escapes host variables with <code>@</code>: the right-hand side of comparisons in WHERE, HAVING and ON, the target of INTO and APPENDING, <code>FOR ALL ENTRIES IN</code>, and <code>UP TO n ROWS</code>. Inline <code>DATA(...)</code> becomes <code>@DATA(...)</code>.</li>
+<li>Moves the INTO or APPENDING clause to the end of the statement.</li>
+</ol>
+<p>What it leaves alone: comments (<code>*</code> and <code>&quot;</code>), string literals, statements that already contain <code>@</code> (treated as strict already), column references such as <code>mara~meins</code>, literals and numbers.</p>
+<p><strong>Check this.</strong> An unprefixed name on the right of a comparison is treated as a host variable. If a statement compares two columns, as in <code>WHERE a = b</code>, remove the <code>@</code> it adds. Dynamic WHERE clauses <code>( lv_where )</code> are not changed.</p>
+<h2>5. Keyword case</h2>
+<p>Pretty Printer style casing for code outside SAP GUI: wikis, code reviews, blog posts, email.</p>
+<ul>
+<li>Keywords: upper or lower case.</li>
+<li>Identifiers (variables, tables, fields, methods): lower case, upper case, or kept as they are.</li>
+<li>Strings <code>&#39;...&#39;</code>, templates <code>|...|</code> and comments are not touched. Trailing spaces are removed.</li>
+<li>Hyphenated keywords such as <code>FIELD-SYMBOL</code> and <code>CLASS-METHODS</code> are told apart from component access such as <code>ls_mara-matnr</code>.</li>
+</ul>
+<p>Indentation is not changed. Words that can be either a keyword or a name, such as <code>key</code>, <code>value</code> or <code>type</code>, are always treated as keywords, so check method parameters with those names.</p>
+<h2>6. Free and Pro</h2>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Free</th>
+<th>Pro</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Fields per structure</td>
+<td>8</td>
+<td>Unlimited</td>
+</tr>
+<tr>
+<td>Test data rows</td>
+<td>5</td>
+<td>Unlimited</td>
+</tr>
+<tr>
+<td>Lines per SQL or case conversion</td>
+<td>40</td>
+<td>Unlimited</td>
+</tr>
+<tr>
+<td>Updates</td>
+<td>Included</td>
+<td>Included</td>
+</tr>
+</tbody></table>
+<p>When you hit a limit, a yellow notice appears under the editors and only the first part of the input is converted. Pro is a one-time payment for one developer, on as many of your own machines as you like.</p>
+<h2>7. License key</h2>
+<h3>Activate</h3>
+<ol>
+<li>Copy the key from your receipt email. It looks like <code>XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX</code>.</li>
+<li>In the app, open the <strong>Pro license</strong> tab, paste the key and press <strong>Activate</strong>.</li>
+<li>When you see &quot;Pro is active&quot;, you are done. The badge in the header changes to <strong>Pro</strong>.</li>
+</ol>
+<p>The key is saved in this browser, so you won&#39;t need it again here. On another computer or browser, enter the same key once.</p>
+<h3>Common questions</h3>
+<ul>
+<li><strong>I can&#39;t find the email.</strong> On the product page, use &quot;Already bought this?&quot; with the email you paid with and the receipt, key included, is sent again.</li>
+<li><strong>&quot;That does not look like a license key&quot;.</strong> Usually extra spaces or a line break. Paste only the key.</li>
+<li><strong>&quot;Could not reach the license server&quot;.</strong> Activation needs an internet connection. A key that is already active keeps working offline for 7 days.</li>
+<li><strong>Refunds.</strong> A refunded key is switched off automatically.</li>
+<li><strong>Shared computers.</strong> Press &quot;Deactivate on this browser&quot; on the Pro license tab when you are done.</li>
+<li><strong>A key starting with <code>ABAPTB-</code>.</strong> These are gift and beta keys. Paste them in the same field.</li>
+</ul>
+<h2>8. Privacy and security</h2>
+<ul>
+<li>Your code and data are processed inside the browser and are never sent to a server.</li>
+<li>Only when you activate a license are the key and the product ID sent to the store&#39;s verification service. No code is included.</li>
+<li>The browser stores only your license and the last tab you opened.</li>
+</ul>
+<h2>9. Support</h2>
+<ul>
+<li>Bugs and feature requests: reply to your receipt email or use the contact link on the product page.</li>
+<li>Always run a syntax check and your tests on generated code before you use it. The tool helps, and you remain responsible for the result.</li>
+</ul>
+<p>ABAP Toolbox is an independent tool. SAP and ABAP are trademarks of SAP SE. This tool is not affiliated with SAP SE.</p>
+
+</main></body>
+</html>

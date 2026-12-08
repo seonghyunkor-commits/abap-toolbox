@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABAP Toolbox</title>
+<meta name="claude:search" content="ABAP Toolbox is a browser tool for SAP ABAP developers. Paste a DDIC structure to generate TYPES declarations and ALV field catalog code, turn SE16 or Excel rows into VALUE #( ) test data, convert classic Open SQL SELECT statements to strict syntax with commas and @host variables, and normalise keyword case. Clean neutral UI in the shadcn/ui style with tabs, cards and side-by-side editors; everything runs locally, and a Pro license removes the free limits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: sticky header, segmented tabs, one card per tool with options on top and two editors side by side (stacked on phones). shadcn/ui zinc tokens. */
+  --background: #ffffff;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --accent: #f4f4f5;
+  --ring: #a1a1aa;
+  --success-bg: #ecfdf5;
+  --success-fg: #047857;
+  --success-border: #a7f3d0;
+  --warn-bg: #fffbeb;
+  --warn-fg: #92400e;
+  --warn-border: #fde68a;
+  --radius: 0.625rem;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fafafa' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #09090b; --foreground: #fafafa; --card: #0c0c0e; --muted: #27272a; --muted-foreground: #a1a1aa; --border: #27272a; --input: #3f3f46;
+    --primary: #fafafa; --primary-foreground: #18181b; --accent: #27272a; --ring: #52525b;
+    --success-bg: #052e1f; --success-fg: #6ee7b7; --success-border: #065f46; --warn-bg: #2a1d05; --warn-fg: #fcd34d; --warn-border: #78350f;
+    --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2318181b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --background: #09090b; --foreground: #fafafa; --card: #0c0c0e; --muted: #27272a; --muted-foreground: #a1a1aa; --border: #27272a; --input: #3f3f46;
+  --primary: #fafafa; --primary-foreground: #18181b; --accent: #27272a; --ring: #52525b;
+  --success-bg: #052e1f; --success-fg: #6ee7b7; --success-border: #065f46; --warn-bg: #2a1d05; --warn-fg: #fcd34d; --warn-border: #78350f;
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2318181b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
+svg.icon { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+/* header */
+header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--background) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+.header-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo { width: 28px; height: 28px; border-radius: 7px; background: var(--primary); color: var(--primary-foreground); display: grid; place-items: center; font-family: var(--font-mono); font-size: 12px; font-weight: 600; flex: none; }
+.brand-name { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; }
+.brand-ver { color: var(--muted-foreground); font-family: var(--font-mono); font-size: 12px; }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+
+/* primitives */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: calc(var(--radius) - 2px); font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; border: 1px solid transparent; text-decoration: none; transition: background-color .15s, color .15s, border-color .15s; }
+.btn-primary { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--shadow-sm); }
+.btn-primary:hover { background: color-mix(in srgb, var(--primary) 90%, var(--background)); }
+.btn-outline { background: var(--background); color: var(--foreground); border-color: var(--input); box-shadow: var(--shadow-sm); }
+.btn-outline:hover, .btn-ghost:hover { background: var(--accent); }
+.btn-ghost { background: transparent; color: var(--foreground); }
+.btn-sm { height: 30px; padding: 0 10px; font-size: 13px; }
+.btn:disabled { opacity: .5; pointer-events: none; }
+.btn:focus-visible, .tab:focus-visible, .input:focus-visible, .select:focus-visible, .textarea:focus-visible, .checkbox:focus-visible, a:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring); }
+.badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 500; border: 1px solid var(--border); color: var(--foreground); background: var(--background); }
+.badge.pro { background: var(--success-bg); color: var(--success-fg); border-color: var(--success-border); }
+.label { font-size: 13px; font-weight: 500; color: var(--foreground); }
+.input, .select { height: 36px; border-radius: calc(var(--radius) - 2px); border: 1px solid var(--input); background: var(--background); color: var(--foreground); padding: 0 12px; font: inherit; font-size: 14px; box-shadow: var(--shadow-sm); min-width: 0; }
+.input.mono { font-family: var(--font-mono); font-size: 13px; }
+.input::placeholder { color: var(--muted-foreground); }
+.select { appearance: none; padding-right: 32px; background-image: var(--chevron); background-repeat: no-repeat; background-position: right 10px center; background-size: 16px; cursor: pointer; }
+.checkbox { appearance: none; width: 16px; height: 16px; margin: 0; border: 1px solid var(--primary); border-radius: 4px; background: var(--background); cursor: pointer; flex: none; display: inline-grid; }
+.checkbox:checked { background: var(--primary) var(--check) center / 12px no-repeat; }
+.check-label { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; user-select: none; }
+
+/* page */
+main { flex: 1; padding: 28px 0 40px; }
+.intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.intro h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; }
+.intro p { margin: 4px 0 0; color: var(--muted-foreground); max-width: 68ch; }
+.privacy { display: inline-flex; align-items: center; gap: 6px; color: var(--muted-foreground); font-size: 13px; }
+
+/* tabs */
+.tabs-list { display: inline-flex; gap: 2px; padding: 4px; border-radius: var(--radius); background: var(--muted); max-width: 100%; overflow-x: auto; margin-bottom: 16px; }
+.tab { appearance: none; border: 0; background: transparent; color: var(--muted-foreground); font: inherit; font-size: 14px; font-weight: 500; height: 30px; padding: 0 12px; border-radius: calc(var(--radius) - 4px); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.tab:hover { color: var(--foreground); }
+.tab[aria-selected="true"] { background: var(--background); color: var(--foreground); box-shadow: var(--shadow-sm), 0 0 0 1px var(--border); }
+.panel[hidden] { display: none; }
+
+/* card */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px); box-shadow: var(--shadow-sm); }
+.card-header { padding: 20px 24px 0; }
+.card-title { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.card-desc { margin: 4px 0 0; color: var(--muted-foreground); font-size: 14px; max-width: 80ch; }
+.card-desc code { font-family: var(--font-mono); font-size: 12.5px; color: var(--foreground); background: var(--muted); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; }
+.card-content { padding: 20px 24px 24px; display: grid; gap: 16px; }
+.options { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.field { display: grid; gap: 6px; }
+.field .input, .field .select { width: 200px; }
+.options .check-label { height: 36px; }
+
+/* editors */
+.editors { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.editor { display: flex; flex-direction: column; min-width: 0; }
+.editor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; min-height: 30px; }
+.editor-head .label { display: inline-flex; align-items: center; gap: 8px; }
+.count { color: var(--muted-foreground); font-weight: 400; font-size: 12px; font-family: var(--font-mono); }
+.textarea { flex: 1; min-height: 380px; width: 100%; resize: vertical; border: 1px solid var(--input); border-radius: calc(var(--radius) - 2px); background: var(--background); color: var(--foreground); padding: 12px 14px; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; tab-size: 4; white-space: pre; overflow: auto; box-shadow: var(--shadow-sm); }
+.textarea[readonly] { background: var(--muted); border-color: var(--border); box-shadow: none; }
+
+/* alert */
+.alert { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: var(--radius); border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-fg); font-size: 14px; }
+.alert[hidden] { display: none; }
+.alert .alert-body { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: center; }
+.alert strong { font-weight: 600; }
+.alert a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+
+/* pro */
+.pro-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; align-items: start; }
+.price { display: flex; align-items: baseline; gap: 8px; }
+.price-amount { font-size: 36px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.price-note { color: var(--muted-foreground); }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th, .table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+.table th { color: var(--muted-foreground); font-weight: 500; font-size: 13px; }
+.table td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 13px; }
+.table tr:last-child td { border-bottom: 0; }
+.lic-row { display: flex; gap: 8px; }
+.lic-row .input { flex: 1; }
+.lic-msg { font-size: 14px; min-height: 21px; color: var(--muted-foreground); }
+.lic-msg.ok { color: var(--success-fg); }
+.lic-msg.bad { color: var(--warn-fg); }
+.lic-active { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--success-border); background: var(--success-bg); color: var(--success-fg); border-radius: calc(var(--radius) - 2px); font-size: 14px; }
+.lic-active[hidden] { display: none; }
+.help { margin: 0; padding-left: 18px; color: var(--muted-foreground); font-size: 14px; display: grid; gap: 6px; }
+.help a { color: var(--foreground); text-underline-offset: 3px; }
+.separator { height: 1px; background: var(--border); border: 0; margin: 0; }
+
+footer { border-top: 1px solid var(--border); padding: 20px 0 28px; color: var(--muted-foreground); font-size: 13px; }
+footer p { margin: 2px 0; }
+footer a { color: var(--foreground); text-underline-offset: 3px; }
+
+.toast { position: fixed; right: 24px; bottom: 24px; display: flex; align-items: center; gap: 8px; background: var(--background); color: var(--foreground); border: 1px solid var(--border); box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1); padding: 12px 16px; border-radius: var(--radius); font-size: 14px; font-weight: 500; opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.toast.show { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .toast, .btn { transition: none; } }
+@media (max-width: 860px) {
+  .editors, .pro-grid { grid-template-columns: 1fr; }
+  .textarea { min-height: 240px; }
+  .container { padding: 0 16px; }
+  .field .input, .field .select { width: 100%; }
+  .field { flex: 1 1 160px; }
+  .brand-ver, .hide-sm { display: none; }
+  .intro h1 { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="container header-row">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">AT</div>
+      <span class="brand-name">ABAP Toolbox</span>
+      <span class="brand-ver">v0.1.0</span>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-ghost btn-sm" href="https://seonghyunkor-commits.github.io/abap-toolbox/guide/" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span class="hide-sm">User guide</span></a>
+      <span class="badge" id="planPill">Free</span>
+      <button class="btn btn-primary btn-sm" id="goPro" type="button">Get Pro</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="container">
+    <div class="intro">
+      <div>
+        <h1>Paste from SAP, copy clean ABAP.</h1>
+        <p>Four converters for the chores every ABAP developer types by hand. Output updates as you type.</p>
+      </div>
+      <span class="privacy"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Runs in your browser. Nothing you paste is uploaded.</span>
+    </div>
+
+    <div class="tabs-list" role="tablist" aria-label="Tools">
+      <button class="tab" role="tab" id="tab-ddic" data-tab="ddic" aria-controls="panel-ddic" aria-selected="true" type="button">DDIC to TYPES</button>
+      <button class="tab" role="tab" id="tab-fixture" data-tab="fixture" aria-controls="panel-fixture" aria-selected="false" type="button">Test data</button>
+      <button class="tab" role="tab" id="tab-modernize" data-tab="modernize" aria-controls="panel-modernize" aria-selected="false" type="button">Strict SQL</button>
+      <button class="tab" role="tab" id="tab-format" data-tab="format" aria-controls="panel-format" aria-selected="false" type="button">Keyword case</button>
+      <button class="tab" role="tab" id="tab-pro" data-tab="pro" aria-controls="panel-pro" aria-selected="false" type="button">Pro license</button>
+    </div>
+
+    <section class="panel card" id="panel-ddic" role="tabpanel" aria-labelledby="tab-ddic">
+      <div class="card-header">
+        <h2 class="card-title">DDIC structure to TYPES and ALV field catalog</h2>
+        <p class="card-desc">Copy the field list from SE11 (Fields tab) and paste it below. One-line definitions such as <code>matnr char 40 Material</code> and existing TYPES blocks work too.</p>
+      </div>
+      <div class="card-content">
+        <div class="options">
+          <div class="field"><label class="label" for="ddicMode">Output</label><select class="select" id="ddicMode"><option value="types">TYPES declaration</option><option value="fieldcat">Field catalog, VALUE #( )</option><option value="fieldcat-classic">Field catalog, APPEND</option></select></div>
+          <div class="field"><label class="label" for="ddicStruct">Structure type name</label><input class="input mono" type="text" id="ddicStruct" value="ty_s_mara"></div>
+          <div class="field"><label class="label" for="ddicRef">ref_table</label><input class="input mono" type="text" id="ddicRef" placeholder="e.g. MARA"></div>
+          <label class="check-label" for="ddicRoll"><input class="checkbox" type="checkbox" id="ddicRoll" checked> Prefer data elements</label>
+        </div>
+        <div class="editors">
+          <div class="editor"><div class="editor-head"><label class="label" for="ddicIn">Input from SE11</label><button class="btn btn-ghost btn-sm" type="button" data-clear="ddicIn">Clear</button></div><textarea class="textarea" id="ddicIn" spellcheck="false"></textarea></div>
+          <div class="editor"><div class="editor-head"><label class="label" for="ddicOut">ABAP <span class="count" id="ddicCount"></span></label><button class="btn btn-outline btn-sm" type="button" data-copy="ddicOut"><svg class="icon" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy</button></div><textarea class="textarea" id="ddicOut" readonly spellcheck="false"></textarea></div>
+        </div>
+        <div class="alert" id="ddicNotice" role="status" hidden></div>
+      </div>
+    </section>
+
+    <section class="panel card" id="panel-fixture" role="tabpanel" aria-labelledby="tab-fixture" hidden>
+      <div class="card-header">
+        <h2 class="card-title">Table rows to VALUE #( ) test data</h2>
+        <p class="card-desc">First line is the header, the rest are rows. Tabs, commas, semicolons and pipes are detected. Integers stay bare; text and leading-zero keys such as MATNR are quoted. Built for ABAP Unit fixtures.</p>
+      </div>
+      <div class="card-content">
+        <div class="options">
+          <div class="field"><label class="label" for="fixVar">Variable</label><input class="input mono" type="text" id="fixVar" value="lt_mara"></div>
+          <div class="field"><label class="label" for="fixType">Type</label><input class="input mono" type="text" id="fixType" value="ty_t_mara" placeholder="#"></div>
+          <label class="check-label" for="fixInline"><input class="checkbox" type="checkbox" id="fixInline" checked> Inline DATA( )</label>
+          <label class="check-label" for="fixStruct"><input class="checkbox" type="checkbox" id="fixStruct"> First row as structure</label>
+          <label class="check-label" for="fixQuote"><input class="checkbox" type="checkbox" id="fixQuote"> Quote everything</label>
+        </div>
+        <div class="editors">
+          <div class="editor"><div class="editor-head"><label class="label" for="fixIn">Rows from SE16 or Excel</label><button class="btn btn-ghost btn-sm" type="button" data-clear="fixIn">Clear</button></div><textarea class="textarea" id="fixIn" spellcheck="false"></textarea></div>
+          <div class="editor"><div class="editor-head"><label class="label" for="fixOut">ABAP <span class="count" id="fixCount"></span></label><button class="btn btn-outline btn-sm" type="button" data-copy="fixOut"><svg class="icon" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy</button></div><textarea class="textarea" id="fixOut" readonly spellcheck="false"></textarea></div>
+        </div>
+        <div class="alert" id="fixNotice" role="status" hidden></div>
+      </div>
+    </section>
+
+    <section class="panel card" id="panel-modernize" role="tabpanel" aria-labelledby="tab-modernize" hidden>
+      <div class="card-header">
+        <h2 class="card-title">Classic Open SQL to strict ABAP SQL (7.40+)</h2>
+        <p class="card-desc">Adds commas to field lists, escapes host variables with @ in WHERE, INTO and UP TO, and moves INTO to the end. Comments and string literals are left alone. Unprefixed names after a comparison are treated as host variables, so check column-to-column comparisons.</p>
+      </div>
+      <div class="card-content">
+        <div class="editors">
+          <div class="editor"><div class="editor-head"><label class="label" for="modIn">Classic SELECT statements</label><button class="btn btn-ghost btn-sm" type="button" data-clear="modIn">Clear</button></div><textarea class="textarea" id="modIn" spellcheck="false"></textarea></div>
+          <div class="editor"><div class="editor-head"><label class="label" for="modOut">Strict syntax <span class="count" id="modCount"></span></label><button class="btn btn-outline btn-sm" type="button" data-copy="modOut"><svg class="icon" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy</button></div><textarea class="textarea" id="modOut" readonly spellcheck="false"></textarea></div>
+        </div>
+        <div class="alert" id="modNotice" role="status" hidden></div>
+      </div>
+    </section>
+
+    <section class="panel card" id="panel-format" role="tabpanel" aria-labelledby="tab-format" hidden>
+      <div class="card-header">
+        <h2 class="card-title">Keyword case</h2>
+        <p class="card-desc">Pretty Printer style casing for code that lives outside SAP GUI: wikis, pull requests, blog posts. Strings, templates and comments are kept as they are, and trailing spaces are trimmed.</p>
+      </div>
+      <div class="card-content">
+        <div class="options">
+          <div class="field"><label class="label" for="fmtKw">Keywords</label><select class="select" id="fmtKw"><option value="upper">UPPER CASE</option><option value="lower">lower case</option></select></div>
+          <div class="field"><label class="label" for="fmtId">Identifiers</label><select class="select" id="fmtId"><option value="lower">lower case</option><option value="upper">UPPER CASE</option><option value="keep">Keep as is</option></select></div>
+        </div>
+        <div class="editors">
+          <div class="editor"><div class="editor-head"><label class="label" for="fmtIn">ABAP code</label><button class="btn btn-ghost btn-sm" type="button" data-clear="fmtIn">Clear</button></div><textarea class="textarea" id="fmtIn" spellcheck="false"></textarea></div>
+          <div class="editor"><div class="editor-head"><label class="label" for="fmtOut">Formatted <span class="count" id="fmtCount"></span></label><button class="btn btn-outline btn-sm" type="button" data-copy="fmtOut"><svg class="icon" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy</button></div><textarea class="textarea" id="fmtOut" readonly spellcheck="false"></textarea></div>
+        </div>
+        <div class="alert" id="fmtNotice" role="status" hidden></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-pro" role="tabpanel" aria-labelledby="tab-pro" hidden>
+      <div class="pro-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">ABAP Toolbox Pro</h2>
+            <p class="card-desc">One payment removes every limit. Your license key arrives by email right after checkout.</p>
+          </div>
+          <div class="card-content">
+            <div class="price"><span class="price-amount">$15</span><span class="price-note">one-time, one developer</span></div>
+            <table class="table">
+              <thead><tr><th>Limit</th><th>Free</th><th>Pro</th></tr></thead>
+              <tbody>
+                <tr><td>Fields per structure</td><td class="num" id="limFields"></td><td>Unlimited</td></tr>
+                <tr><td>Test data rows</td><td class="num" id="limRows"></td><td>Unlimited</td></tr>
+                <tr><td>Lines per SQL or case conversion</td><td class="num" id="limLines"></td><td>Unlimited</td></tr>
+                <tr><td>Updates</td><td>Included</td><td>Included</td></tr>
+              </tbody>
+            </table>
+            <a class="btn btn-primary" id="buyLink" href="https://seonghyun4.gumroad.com/l/abap-toolbox" target="_blank" rel="noopener">Buy Pro for $15</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Activate your license</h2>
+            <p class="card-desc">Paste the key from your receipt email. It is saved in this browser; enter it again on another machine.</p>
+          </div>
+          <div class="card-content">
+            <div class="field"><label class="label" for="licInput">License key</label>
+              <div class="lic-row"><input class="input mono" type="text" id="licInput" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" autocomplete="off"><button class="btn btn-primary" id="licActivate" type="button">Activate</button></div>
+            </div>
+            <div class="lic-msg" id="licMsg" aria-live="polite"></div>
+            <div class="lic-active" id="licActive" hidden><span>Pro is active for <strong id="licEmail"></strong></span><button class="btn btn-outline btn-sm" id="licDeactivate" type="button">Deactivate on this browser</button></div>
+            <hr class="separator">
+            <ol class="help">
+              <li>Remove spaces before or after the key and try again.</li>
+              <li>Lost the email? Use "Already bought this?" on the product page to get it resent.</li>
+              <li>Keys from refunded purchases are switched off automatically.</li>
+              <li>More in the <a href="https://seonghyunkor-commits.github.io/abap-toolbox/guide/" target="_blank" rel="noopener">user guide</a>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="container">
+    <p>ABAP Toolbox is an independent tool. SAP and ABAP are trademarks of SAP SE; this tool is not affiliated with SAP SE. Review generated code before you use it.</p>
+    <p>Your code and data never leave this browser. Only the license key is sent to the store to verify it. <a href="https://seonghyunkor-commits.github.io/abap-toolbox/guide/" target="_blank" rel="noopener">User guide</a></p>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script type="module">
+const CONFIG = {"productName":"ABAP Toolbox","buyUrl":"https://seonghyun4.gumroad.com/l/abap-toolbox","gumroadProductId":"xj_ISAsfmSG5Y23WofI2vA==","priceLabel":"$15","supportEmail":"","appUrl":"https://seonghyunkor-commits.github.io/abap-toolbox/","guideUrl":"https://seonghyunkor-commits.github.io/abap-toolbox/guide/","siteRepo":"seonghyunkor-commits/abap-toolbox","publicKey":{"key_ops":["verify"],"ext":true,"kty":"EC","x":"HcHMIKVlqzI7wT79AzyUf3vpl-puaaZ5L7z62YyqpV0","y":"JbFjb5TdSStUvkaaHpZSpCYXCSugSCNnYbqCdOI0t90","crv":"P-256"}};
+// ---- src/ddic.mjs ----
+// DDIC structure parser and code generators (TYPES declarations, ALV field catalog).
+// Pure functions, no DOM. Works in Node and in the browser.
+
+const DDIC_TYPES = new Set([
+  'CHAR', 'NUMC', 'DEC', 'QUAN', 'CURR', 'DATS', 'TIMS', 'INT1', 'INT2', 'INT4', 'INT8',
+  'FLTP', 'STRING', 'RAWSTRING', 'SSTRING', 'RAW', 'CLNT', 'UNIT', 'CUKY', 'LANG', 'ACCP',
+  'PREC', 'LRAW', 'LCHR', 'DF16_DEC', 'DF34_DEC', 'DF16_RAW', 'DF34_RAW', 'UTCLONG',
+]);
+
+const HEADER_WORDS = /^(field|fieldname|component|key|data element|data type|length|decimal|short description|rollname|type)\b/i;
+
+function emptyField(name) {
+  return { name: name.toUpperCase(), key: false, rollname: '', dtype: '', length: 0, decimals: 0, text: '' };
+}
+
+function isInt(s) {
+  return /^\d+$/.test(s);
+}
+
+/** Parse pasted DDIC structure text in one of several shapes into a field list. */
+function parseDdic(text) {
+  const out = [];
+  if (!text) return out;
+  const lines = text.replace(/\r/g, '').split('\n');
+  for (let raw of lines) {
+    let line = raw.trim();
+    if (!line) continue;
+    if (/^(TYPES|DATA)\s*:?\s*BEGIN OF/i.test(line) || /^BEGIN OF/i.test(line)) continue;
+    if (/^END OF/i.test(line)) continue;
+    if (/^(TYPES|DATA)\s*:\s*$/i.test(line)) continue;
+    if (line.includes('\t')) {
+      const f = parseTabLine(line);
+      if (f) out.push(f);
+      continue;
+    }
+    const f = parseAbapLine(line) || parseSpaceLine(line);
+    if (f) out.push(f);
+  }
+  return out;
+}
+
+function parseTabLine(line) {
+  const cols = line.split('\t').map(c => c.trim());
+  if (HEADER_WORDS.test(cols[0]) && !DDIC_TYPES.has((cols[3] || '').toUpperCase())) return null;
+  if (!cols[0] || !/^[A-Za-z_/][\w/]*$/.test(cols[0])) return null;
+  const f = emptyField(cols[0]);
+  // Two common SE11 layouts:
+  //  A) Field, Key, Data element, Data Type, Length, Decimal, Short Description
+  //  B) Field, Data element, Data Type, Length, Decimal, Short Description  (no Key column)
+  let i = 1;
+  if (cols[1] === 'X' || cols[1] === '' ) { f.key = cols[1] === 'X'; i = 2; }
+  const maybeRoll = cols[i] || '';
+  if (maybeRoll && !DDIC_TYPES.has(maybeRoll.toUpperCase()) && !isInt(maybeRoll)) { f.rollname = maybeRoll.toUpperCase(); i++; }
+  if (DDIC_TYPES.has((cols[i] || '').toUpperCase())) { f.dtype = cols[i].toUpperCase(); i++; }
+  if (isInt(cols[i] || '')) { f.length = Number(cols[i]); i++; }
+  if (isInt(cols[i] || '')) { f.decimals = Number(cols[i]); i++; }
+  f.text = cols.slice(i).filter(Boolean).join(' ');
+  return f;
+}
+
+// "matnr TYPE matnr," | "menge TYPE p LENGTH 7 DECIMALS 3," | "flag TYPE abap_bool."
+function parseAbapLine(line) {
+  const m = line.match(/^([A-Za-z_/][\w/]*)\s+TYPE\s+(.+?)[,.]?$/i);
+  if (!m) return null;
+  const f = emptyField(m[1]);
+  const rest = m[2].trim();
+  const parts = rest.split(/\s+/);
+  f.rollname = parts[0].toUpperCase();
+  const len = rest.match(/LENGTH\s+(\d+)/i);
+  const dec = rest.match(/DECIMALS\s+(\d+)/i);
+  if (len) f.length = Number(len[1]);
+  if (dec) f.decimals = Number(dec[1]);
+  return f;
+}
+
+// "matnr char 40 Material Number" | "menge dec 13 3 Quantity" | "matnr matnr"
+function parseSpaceLine(line) {
+  const parts = line.split(/\s+/);
+  if (!/^[A-Za-z_/][\w/]*$/.test(parts[0])) return null;
+  if (HEADER_WORDS.test(parts[0]) && parts.length > 1 && !DDIC_TYPES.has(parts[1].toUpperCase())) return null;
+  const f = emptyField(parts[0]);
+  let i = 1;
+  if (parts[i] && DDIC_TYPES.has(parts[i].toUpperCase())) { f.dtype = parts[i].toUpperCase(); i++; }
+  else if (parts[i] && /^[A-Za-z_/][\w/]*$/.test(parts[i]) && !isInt(parts[i])) { f.rollname = parts[i].toUpperCase(); i++; }
+  if (isInt(parts[i] || '')) { f.length = Number(parts[i]); i++; }
+  if (isInt(parts[i] || '')) { f.decimals = Number(parts[i]); i++; }
+  f.text = parts.slice(i).join(' ');
+  return f;
+}
+
+/** Byte length of a packed number holding `digits` decimal digits. */
+function packedBytes(digits) {
+  return Math.floor((Number(digits) || 0) / 2) + 1;
+}
+
+/** Map a DDIC field to an ABAP built-in type declaration (the part after TYPE). */
+function abapTypeFor(f) {
+  const t = (f.dtype || '').toUpperCase();
+  const len = f.length || 0;
+  const dec = f.decimals || 0;
+  switch (t) {
+    case 'CHAR': case 'LCHR': case 'SSTRING': return `c LENGTH ${len || 1}`;
+    case 'NUMC': case 'ACCP': return `n LENGTH ${len || 1}`;
+    case 'DEC': case 'QUAN': case 'CURR': case 'PREC': return `p LENGTH ${packedBytes(len)} DECIMALS ${dec}`;
+    case 'DATS': return 'd';
+    case 'TIMS': return 't';
+    case 'INT1': return 'int1';
+    case 'INT2': return 'int2';
+    case 'INT4': return 'i';
+    case 'INT8': return 'int8';
+    case 'FLTP': return 'f';
+    case 'DF16_DEC': case 'DF16_RAW': return 'decfloat16';
+    case 'DF34_DEC': case 'DF34_RAW': return 'decfloat34';
+    case 'STRING': return 'string';
+    case 'RAWSTRING': return 'xstring';
+    case 'RAW': case 'LRAW': return `x LENGTH ${len || 1}`;
+    case 'CLNT': return 'c LENGTH 3';
+    case 'UNIT': return `c LENGTH ${len || 3}`;
+    case 'CUKY': return 'c LENGTH 5';
+    case 'LANG': return 'c LENGTH 1';
+    case 'UTCLONG': return 'utclong';
+    default: return `c LENGTH ${len || 1}`;
+  }
+}
+
+function typeExprFor(f, useRollname) {
+  if (useRollname && f.rollname) {
+    // rollname that is itself a built-in with LENGTH/DECIMALS (from a TYPES block)
+    const base = f.rollname.toLowerCase();
+    if (/^(c|n|x|p)$/.test(base)) {
+      let s = `${base} LENGTH ${f.length || 1}`;
+      if (base === 'p') s += ` DECIMALS ${f.decimals || 0}`;
+      return s;
+    }
+    return base;
+  }
+  return abapTypeFor(f);
+}
+
+function pad(s, n) { return s + ' '.repeat(Math.max(0, n - s.length)); }
+
+/** Generate a TYPES: BEGIN OF ... END OF block plus a table type. */
+function toTypes(fields, opts = {}) {
+  const structName = opts.structName || 'ty_s_data';
+  const useRollname = opts.useRollname !== false;
+  const tableName = opts.tableName || structName.replace(/^ty_s_/i, 'ty_t_').replace(/^(?!ty_t_)/, 'ty_t_');
+  if (!fields.length) return '';
+  const width = Math.max(...fields.map(f => f.name.length));
+  const lines = [`TYPES: BEGIN OF ${structName},`];
+  fields.forEach((f, i) => {
+    const comma = ',';
+    lines.push(`         ${pad(f.name.toLowerCase(), width)} TYPE ${typeExprFor(f, useRollname)}${comma}`);
+  });
+  lines.push(`       END OF ${structName}.`);
+  lines.push(`TYPES ${tableName} TYPE STANDARD TABLE OF ${structName} WITH DEFAULT KEY.`);
+  return lines.join('\n');
+}
+
+function q(s) { return `'${String(s).replace(/'/g, "''")}'`; }
+
+/** Generate ALV field catalog code (lvc_s_fcat) in classic APPEND or VALUE #( ) style. */
+function toFieldcat(fields, opts = {}) {
+  const style = opts.style || 'value';
+  const fcatVar = opts.fcatVar || 'ls_fcat';
+  const tableVar = opts.tableVar || 'lt_fcat';
+  const refTable = opts.refTable ? opts.refTable.toUpperCase() : '';
+  if (!fields.length) return '';
+
+  if (style === 'classic') {
+    const lines = [];
+    for (const f of fields) {
+      lines.push(`  ${fcatVar}-fieldname = ${q(f.name)}.`);
+      if (f.text) lines.push(`  ${fcatVar}-coltext   = ${q(f.text)}.`);
+      if (f.key) lines.push(`  ${fcatVar}-key       = abap_true.`);
+      if (refTable) {
+        lines.push(`  ${fcatVar}-ref_table = ${q(refTable)}.`);
+        lines.push(`  ${fcatVar}-ref_field = ${q(f.name)}.`);
+      }
+      lines.push(`  APPEND ${fcatVar} TO ${tableVar}.`);
+      lines.push(`  CLEAR ${fcatVar}.`);
+      lines.push('');
+    }
+    return lines.join('\n').trimEnd() + '\n';
+  }
+
+  const rows = fields.map(f => {
+    const parts = [`fieldname = ${q(f.name)}`];
+    if (f.text) parts.push(`coltext = ${q(f.text)}`);
+    if (f.key) parts.push('key = abap_true');
+    if (refTable) parts.push(`ref_table = ${q(refTable)}`, `ref_field = ${q(f.name)}`);
+    return `  ( ${parts.join(' ')} )`;
+  });
+  return `${tableVar} = VALUE #(\n${rows.join('\n')}\n).\n`;
+}
+
+// ---- src/fixture.mjs ----
+// Test fixture generator: tabular paste (SE16 / Excel / CSV) -> ABAP VALUE #( ) constructor.
+
+function detectDelimiter(text) {
+  const first = (text || '').split(/\r?\n/).find(l => l.trim()) || '';
+  const counts = [['\t', (first.match(/\t/g) || []).length], [';', (first.match(/;/g) || []).length],
+    ['|', (first.match(/\|/g) || []).length], [',', (first.match(/,/g) || []).length]];
+  counts.sort((a, b) => b[1] - a[1]);
+  return counts[0][1] > 0 ? counts[0][0] : '\t';
+}
+
+function splitLine(line, delim) {
+  const cells = [];
+  let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQ) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQ = false;
+      else cur += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === delim) { cells.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  cells.push(cur);
+  return cells.map(c => c.trim());
+}
+
+function parseTable(text, delim) {
+  const lines = (text || '').replace(/\r/g, '').split('\n').filter(l => l.trim() !== '');
+  if (!lines.length) return { header: [], rows: [] };
+  const d = delim || detectDelimiter(text);
+  const header = splitLine(lines[0], d);
+  const rows = lines.slice(1).map(l => splitLine(l, d));
+  return { header, rows };
+}
+
+const PLAIN_INT = /^-?(0|[1-9]\d*)$/;
+
+/** Render a cell as an ABAP literal: bare integers stay bare, everything else is a quoted text literal. */
+function abapLiteral(value, opts = {}) {
+  const v = String(value ?? '');
+  if (!opts.quoteAll && PLAIN_INT.test(v)) return v;
+  if (v.length >= 2 && v.startsWith("'") && v.endsWith("'")) return v; // already a literal
+  return `'${v.replace(/'/g, "''")}'`;
+}
+
+function toAbapName(header) {
+  let n = String(header || '').trim().toLowerCase().replace(/[^a-z0-9_/]+/g, '_').replace(/^_+|_+$/g, '');
+  if (!n) n = 'field';
+  if (/^\d/.test(n)) n = 'f_' + n;
+  return n.slice(0, 30);
+}
+
+function toValueConstructor(text, opts = {}) {
+  const { header, rows } = parseTable(text, opts.delimiter);
+  if (!header.length || !rows.length) return '';
+  const names = header.map(toAbapName);
+  const varName = opts.varName || 'lt_data';
+  const typeName = opts.typeName || '#';
+  const inline = opts.inline !== false;
+  const lhs = inline ? `DATA(${varName})` : varName;
+  const rowExpr = cells => names
+    .map((n, i) => [n, cells[i] ?? ''])
+    .filter(([, c]) => c !== '')
+    .map(([n, c]) => `${n} = ${abapLiteral(c, opts)}`)
+    .join(' ');
+
+  if (opts.structure) {
+    return `${lhs} = VALUE ${typeName}( ${rowExpr(rows[0])} ).\n`;
+  }
+  const body = rows.map(r => `  ( ${rowExpr(r)} )`).join('\n');
+  return `${lhs} = VALUE ${typeName}(\n${body}\n).\n`;
+}
+
+// ---- src/pretty.mjs ----
+// ABAP tokenizer and keyword-case formatter. Pure functions.
+
+const KEYWORDS = new Set(`
+ABSTRACT ADD ADD-CORRESPONDING ALIAS ALIASES ALL AND ANY APPEND APPENDING AS ASCENDING ASSERT ASSIGN ASSIGNING AT
+AUTHORITY-CHECK BACK BEGIN BETWEEN BINARY BLOCK BOUND BREAK-POINT BY BYPASSING BYTE CALL CASE CAST CATCH CHANGING CHECK
+CLASS CLASS-DATA CLASS-EVENTS CLASS-METHODS CLASS-POOL CLEAR CLIENT CLOSE CND COLLECT COLOR COMMENT COMMIT COMMUNICATION
+COMPONENT COMPONENTS COMPUTE CONCATENATE COND CONDENSE CONSTANTS CONTINUE CONTROLS CONV CONVERT CORRESPONDING COUNT
+CREATE CURRENCY CURSOR DATA DATABASE DEFAULT DEFINE DEFINITION DELETE DELETING DESCENDING DESCRIBE DESTINATION DETAIL
+DISPLAY DISTINCT DIVIDE DO DUPLICATES DYNPRO EDIT ELSE ELSEIF EMPTY END ENDAT ENDCASE ENDCATCH ENDCLASS ENDDO
+ENDENHANCEMENT ENDEXEC ENDFORM ENDFUNCTION ENDIF ENDINTERFACE ENDLOOP ENDMETHOD ENDMODULE END-OF-DEFINITION
+END-OF-PAGE END-OF-SELECTION ENDPROVIDE ENDSELECT ENDTRY ENDWHILE ENDWITH ENHANCEMENT ENHANCEMENT-POINT
+ENHANCEMENT-SECTION ENTRIES EQ EVENT EVENTS EXACT EXCEPTION EXCEPTIONS EXEC EXIT EXPORT EXPORTING EXTENDED EXTRACT
+FETCH FIELD FIELD-GROUPS FIELD-SYMBOL FIELD-SYMBOLS FIELDS FILTER FINAL FIND FIRST FOR FORM FORMAT FRAME FREE FRIENDS
+FROM FUNCTION FUNCTION-POOL GE GET GLOBAL GROUP GT HANDLER HASHED HAVING HIDE ID IF IMPLEMENTATION IMPORT IMPORTING
+IN INCLUDE INDEX INHERITING INITIAL INITIALIZATION INNER INPUT INSERT INSTANCES INTERFACE INTERFACE-POOL INTERFACES INTO
+IS JOIN KEY KIND LAST LE LEAVE LEFT LENGTH LET LIKE LINE LINE-COUNT LINE-SIZE LINES LIST LIST-PROCESSING LOAD LOAD-OF-PROGRAM
+LOCAL LOOP LOWER LT MATCH MAX MEMORY MESSAGE MESSAGE-ID METHOD METHODS MIN MOD MODIFY MODULE MOVE MOVE-CORRESPONDING MULTIPLY
+NE NEW NEW-LINE NEW-PAGE NEXT NO NO-DISPLAY NO-EXTENSION NO-GAP NO-GAPS NO-INTERVALS NO-SIGN NO-ZERO NODES NON-UNIQUE NOT NUMBER
+OBJECT OBLIGATORY OCCURRENCES OCCURS OF OFF OFFSET ON OPEN OPTIONAL OPTIONS OR ORDER OTHERS OUTER OUTPUT OVERLAY PACKAGE
+PARAMETER PARAMETERS PARAMETER-TABLE PERFORM POSITION PRIVATE PROGRAM PROTECTED PROVIDE PUBLIC PUT RADIOBUTTON RAISE
+RAISING RANGE RANGES READ READ-ONLY RECEIVE RECEIVING REDEFINITION REDUCE REF REFERENCE REFRESH REJECT REPLACE REPORT
+RESERVE RESULT RESULTS RETURN RETURNING RIGHT ROLLBACK ROWS RUN SCAN SCREEN SCROLL SEARCH SECTION SELECT SELECTION-SCREEN
+SELECT-OPTIONS SEPARATED SET SHIFT SINGLE SIZE SKIP SORT SORTED SPLIT STANDARD START-OF-SELECTION STATICS STOP STRUCTURE
+SUBMIT SUBTRACT SUM SUPPLIED SUPPRESS SWITCH SYNTAX-CHECK SYSTEM-CALL TABLE TABLES TESTING THEN TIMES TITLE TO
+TOP-OF-PAGE TRANSFER TRANSFORMATION TRANSLATE TRANSPORTING TRY TYPE TYPE-POOL TYPE-POOLS TYPES ULINE UNASSIGN UNDER UNIQUE
+UNTIL UP UPDATE UPPER USER-COMMAND USING VALUE VARY VARYING WAIT WHEN WHERE WHILE WINDOW WITH WORK WRITE XOR
+ZERO EXCLUDING INCLUDING IGNORING OPTION SIGN LOW HIGH VISIBLE MODIF ENDING CENTERED ENDON DIV ASSOCIATION ELEMENTS
+CONNECTION ALL INTENSIFIED INVERSE RESET HOTSPOT INPUT COLOUR FOR ENDFOR THROW ENDWITH BASE DISCARDING WHERE INDEX
+INTO ASSIGNING ELSE EXCEPT BIT-AND BIT-OR BIT-XOR BIT-NOT NUMBER FUNCTION LEADING TRAILING LANGUAGE EXCEPTION-TABLE
+SUBSTRING REGEX PCRE OCCURRENCE SUBMATCHES BYTE-CO BYTE-CN BYTE-CA BYTE-NA BYTE-CS BYTE-NS CO CN CA NA CS NS CP NP
+EXPORTING-TABLE CHANGING-TABLE RESPECTING IGNORING BOUNDARIES MARK TIME STAMP ZONE DAYLIGHT SAVING
+`.trim().split(/\s+/));
+
+function isKeyword(word) {
+  return KEYWORDS.has(String(word).toUpperCase());
+}
+
+function isWordStart(ch) { return /[A-Za-z_\/%]/.test(ch); }
+function isWordChar(ch) { return /[A-Za-z0-9_\/~%]/.test(ch); }
+
+/** Split ABAP source into tokens with offsets. Concatenating token texts reproduces the input. */
+function tokenize(src) {
+  const toks = [];
+  const n = src.length;
+  let i = 0;
+  let lineStart = true;
+  const push = (kind, start, end) => { toks.push({ kind, text: src.slice(start, end), start, end }); };
+
+  while (i < n) {
+    const ch = src[i];
+    if (ch === '\n' || ch === '\r') {
+      let j = i; while (j < n && (src[j] === '\n' || src[j] === '\r')) j++;
+      push('ws', i, j); i = j; lineStart = true; continue;
+    }
+    if (ch === ' ' || ch === '\t') {
+      let j = i; while (j < n && (src[j] === ' ' || src[j] === '\t')) j++;
+      push('ws', i, j); i = j; continue; // lineStart unchanged: "*" must be in column 1
+    }
+    if (lineStart && ch === '*') {
+      let j = i; while (j < n && src[j] !== '\n' && src[j] !== '\r') j++;
+      push('comment', i, j); i = j; continue;
+    }
+    lineStart = false;
+    if (ch === '"') {
+      let j = i; while (j < n && src[j] !== '\n' && src[j] !== '\r') j++;
+      push('comment', i, j); i = j; continue;
+    }
+    if (ch === "'" || ch === '`') {
+      let j = i + 1;
+      while (j < n) {
+        if (src[j] === ch) { if (src[j + 1] === ch) { j += 2; continue; } j++; break; }
+        if (src[j] === '\n') break;
+        j++;
+      }
+      push('string', i, j); i = j; continue;
+    }
+    if (ch === '|') {
+      let j = i + 1, depth = 0;
+      while (j < n) {
+        const c = src[j];
+        if (c === '\\' && depth === 0) { j += 2; continue; }
+        if (depth === 0 && c === '|') { j++; break; }
+        if (c === '{') depth++;
+        else if (c === '}') depth = Math.max(0, depth - 1);
+        else if (depth > 0 && (c === "'" || c === '`')) {
+          j++; while (j < n && src[j] !== c) j++;
+        }
+        if (c === '\n' && depth === 0) break;
+        j++;
+      }
+      push('template', i, j); i = j; continue;
+    }
+    if (ch === '<') {
+      const m = src.slice(i).match(/^<[A-Za-z_][A-Za-z0-9_]*>/);
+      if (m) { push('word', i, i + m[0].length); i += m[0].length; continue; }
+    }
+    if (/[0-9]/.test(ch)) {
+      const m = src.slice(i).match(/^\d+(\.\d+)?/);
+      const len = m[0].endsWith('.') ? m[0].length - 1 : m[0].length;
+      // a number directly followed by word chars (e.g. 1st) is a word
+      if (isWordChar(src[i + len] || '')) {
+        let j = i; while (j < n && isWordChar(src[j])) j++;
+        push('word', i, j); i = j; continue;
+      }
+      push('number', i, i + len); i += len; continue;
+    }
+    if (isWordStart(ch)) {
+      let j = i + 1;
+      while (j < n) {
+        const c = src[j];
+        if (isWordChar(c)) { j++; continue; }
+        if (c === '-' && j + 1 < n && src[j + 1] !== '>' && isWordChar(src[j + 1])) { j++; continue; }
+        break;
+      }
+      push('word', i, j); i = j; continue;
+    }
+    // punctuation, including two-char operators
+    const two = src.slice(i, i + 2);
+    if (['->', '=>', '<=', '>=', '<>', '><', '=<', '=>', '&&', '**', '+=', '-=', '*=', '/=', '?='].includes(two)) {
+      push('punct', i, i + 2); i += 2; continue;
+    }
+    push('punct', i, i + 1); i++;
+  }
+  return toks;
+}
+
+/** Normalise keyword / identifier case. Comments, literals and templates are left untouched. */
+function formatCase(src, opts = {}) {
+  const keywordCase = opts.keywordCase || 'upper';
+  const identifierCase = opts.identifierCase || 'lower';
+  const out = tokenize(src).map(t => {
+    if (t.kind !== 'word') return t.text;
+    if (isKeyword(t.text)) return keywordCase === 'lower' ? t.text.toLowerCase() : keywordCase === 'keep' ? t.text : t.text.toUpperCase();
+    if (identifierCase === 'lower') return t.text.toLowerCase();
+    if (identifierCase === 'upper') return t.text.toUpperCase();
+    return t.text;
+  }).join('');
+  return out.replace(/[ \t]+$/gm, '');
+}
+
+// ---- src/modernize.mjs ----
+// Classic Open SQL -> strict ABAP SQL (7.40+): comma field lists, @host variables, INTO at the end.
+
+const CLAUSE_START = new Set(['FROM', 'INTO', 'APPENDING', 'WHERE', 'GROUP', 'HAVING', 'ORDER', 'UP', 'OFFSET', 'FOR',
+  'FIELDS', 'CONNECTION', 'BYPASSING', 'CLIENT', 'ENDSELECT', 'PACKAGE', 'ON', 'JOIN', 'INNER', 'LEFT', 'RIGHT', 'OUTER', 'AS', 'WITH', 'UNION', 'CROSS']);
+const COMPARATORS = new Set(['=', '<>', '><', '<', '>', '<=', '>=', '=<', '=>', 'EQ', 'NE', 'LT', 'GT', 'LE', 'GE', 'IN', 'LIKE', 'BETWEEN']);
+const INTO_KEYWORDS = new Set(['INTO', 'APPENDING', 'TABLE', 'CORRESPONDING', 'FIELDS', 'OF']);
+
+const up = t => t.text.toUpperCase();
+const code = toks => toks.filter(t => t.kind !== 'ws' && t.kind !== 'comment');
+
+function rebuild(src, edits) {
+  // edits: [{at, insert}] or [{from, to, text}] applied right-to-left on offsets
+  edits.sort((a, b) => (b.from ?? b.at) - (a.from ?? a.at));
+  let s = src;
+  for (const e of edits) {
+    if (e.at !== undefined) s = s.slice(0, e.at) + e.insert + s.slice(e.at);
+    else s = s.slice(0, e.from) + e.text + s.slice(e.to);
+  }
+  return s;
+}
+
+/** Insert commas between the fields of a SELECT list when none are present. */
+function addSelectCommas(stmt) {
+  const toks = tokenize(stmt);
+  const c = code(toks);
+  if (!c.length || up(c[0]) !== 'SELECT') return stmt;
+  let i = 1;
+  while (i < c.length && ['SINGLE', 'DISTINCT', 'FOR', 'UPDATE'].includes(up(c[i]))) i++;
+  const fromIdx = c.findIndex((t, k) => k > i && t.kind === 'word' && up(t) === 'FROM');
+  const list = c.slice(i, fromIdx === -1 ? c.length : fromIdx);
+  if (!list.length) return stmt;
+  if (list.some(t => t.kind === 'punct' && t.text === ',')) return stmt;
+  if (list.length === 1) return stmt;
+  // group tokens into fields: word [ ( ... ) ] [ AS word ]
+  const fieldEnds = [];
+  let k = 0;
+  while (k < list.length) {
+    let end = k;
+    if (list[k].kind === 'punct' && list[k].text === '(') { // bare parenthesised expression
+      let depth = 0; while (end < list.length) { if (list[end].text === '(') depth++; if (list[end].text === ')') depth--; if (depth === 0) break; end++; }
+    } else if (list[k + 1] && list[k + 1].text === '(') {
+      let depth = 0; end = k + 1;
+      while (end < list.length) { if (list[end].text === '(') depth++; if (list[end].text === ')') depth--; if (depth === 0) break; end++; }
+    }
+    if (list[end + 1] && up(list[end + 1]) === 'AS' && list[end + 2]) end += 2;
+    fieldEnds.push(list[end].end);
+    k = end + 1;
+  }
+  fieldEnds.pop();
+  if (!fieldEnds.length) return stmt;
+  return rebuild(stmt, fieldEnds.map(at => ({ at, insert: ',' })));
+}
+
+/** Prefix host variables with @ in WHERE/HAVING/ON, INTO/APPENDING, FOR ALL ENTRIES and UP TO ... ROWS. */
+function escapeHostVariables(stmt) {
+  const toks = tokenize(stmt);
+  const c = code(toks);
+  const edits = [];
+  let clause = null; // 'WHERE' | 'INTO' | 'FAE' | 'UPTO' | null
+  let expectHost = false; // after a comparator
+  let betweenPending = false;
+  for (let i = 0; i < c.length; i++) {
+    const t = c[i];
+    const prev = c[i - 1];
+    const U = t.kind === 'word' ? up(t) : t.text.toUpperCase();
+    if (t.kind === 'word' || t.kind === 'punct') {
+      if (['WHERE', 'HAVING', 'ON'].includes(U)) { clause = 'WHERE'; expectHost = false; continue; }
+      if (U === 'INTO' || U === 'APPENDING') { clause = 'INTO'; continue; }
+      if (U === 'FOR' && c[i + 1] && up(c[i + 1]) === 'ALL') { clause = 'FAE'; continue; }
+      if (U === 'UP' && c[i + 1] && up(c[i + 1]) === 'TO') { clause = 'UPTO'; i++; continue; }
+      if (t.kind === 'word' && CLAUSE_START.has(U) && !['ON', 'AS'].includes(U) && clause !== null && !(clause === 'INTO' && INTO_KEYWORDS.has(U))) { clause = null; expectHost = false; }
+    }
+    const alreadyEscaped = prev && prev.kind === 'punct' && prev.text === '@' && prev.end === t.start;
+    const isHostCandidate = t.kind === 'word' && !t.text.includes('~') && !isKeyword(t.text) && !alreadyEscaped;
+    const nextIsParen = c[i + 1] && c[i + 1].text === '(';
+
+    if (clause === 'WHERE') {
+      if (t.kind === 'punct' && COMPARATORS.has(U) || t.kind === 'word' && COMPARATORS.has(U)) {
+        expectHost = true; if (U === 'BETWEEN') betweenPending = true; continue;
+      }
+      if (t.kind === 'word' && U === 'AND' && betweenPending) { expectHost = true; betweenPending = false; continue; }
+      if (expectHost) {
+        if (isHostCandidate && !nextIsParen) edits.push({ at: t.start, insert: '@' });
+        expectHost = false;
+      }
+    } else if (clause === 'INTO') {
+      if (t.kind === 'word' && (U === 'DATA' || U === 'FINAL') && nextIsParen && !alreadyEscaped) { edits.push({ at: t.start, insert: '@' }); continue; }
+      if (isHostCandidate && !INTO_KEYWORDS.has(U) && !nextIsParen) edits.push({ at: t.start, insert: '@' });
+    } else if (clause === 'FAE') {
+      if (t.kind === 'word' && U === 'IN' && c[i + 1] && c[i + 1].kind === 'word') {
+        const v = c[i + 1];
+        if (!isKeyword(v.text)) edits.push({ at: v.start, insert: '@' });
+        clause = null; i++;
+      }
+    } else if (clause === 'UPTO') {
+      if (isHostCandidate) edits.push({ at: t.start, insert: '@' });
+      clause = null;
+    }
+  }
+  return rebuild(stmt, edits);
+}
+
+/** Move the INTO/APPENDING clause to the end of the statement (just before the period). */
+function moveIntoToEnd(stmt) {
+  const toks = tokenize(stmt);
+  const c = code(toks);
+  const intoIdx = c.findIndex(t => t.kind === 'word' && ['INTO', 'APPENDING'].includes(up(t)));
+  if (intoIdx === -1) return stmt;
+  const period = [...c].reverse().find(t => t.kind === 'punct' && t.text === '.');
+  if (!period) return stmt;
+  let endIdx = intoIdx + 1;
+  while (endIdx < c.length) {
+    const t = c[endIdx];
+    if (t === period) break;
+    if (t.kind === 'word' && CLAUSE_START.has(up(t)) && !INTO_KEYWORDS.has(up(t))) break;
+    endIdx++;
+  }
+  if (c[endIdx] === period) return stmt; // already last
+  const clauseStart = c[intoIdx].start;
+  const clauseEnd = c[endIdx - 1].end;
+  let wsStart = clauseStart; while (wsStart > 0 && /\s/.test(stmt[wsStart - 1])) wsStart--;
+  const ws = stmt.slice(wsStart, clauseStart);
+  const clause = stmt.slice(clauseStart, clauseEnd);
+  const before = stmt.slice(0, wsStart);
+  const middle = stmt.slice(clauseEnd, period.start).replace(/\s+$/, '');
+  return `${before}${middle}${ws}${clause}${stmt.slice(period.start)}`;
+}
+
+/** Find every SELECT statement in a source and convert it to strict syntax. */
+function modernizeSelect(src) {
+  const toks = tokenize(src);
+  const c = code(toks);
+  const ranges = [];
+  for (let i = 0; i < c.length; i++) {
+    const t = c[i];
+    if (t.kind !== 'word' || up(t) !== 'SELECT') continue;
+    const prev = c[i - 1];
+    if (prev && !(prev.kind === 'punct' && prev.text === '.')) continue;
+    const endTok = c.slice(i).find(x => x.kind === 'punct' && x.text === '.');
+    if (!endTok) continue;
+    ranges.push([t.start, endTok.end]);
+  }
+  if (!ranges.length) return src;
+  let out = src;
+  for (const [from, to] of ranges.reverse()) {
+    let stmt = src.slice(from, to);
+    stmt = addSelectCommas(stmt);
+    if (!stmt.includes('@')) stmt = escapeHostVariables(stmt);
+    stmt = moveIntoToEnd(stmt);
+    out = out.slice(0, from) + stmt + out.slice(to);
+  }
+  return out;
+}
+
+// ---- src/license.mjs ----
+// Offline-verifiable license keys: ECDSA P-256 over a base64url JSON payload.
+// Format: ABAPTB-<base64url(payload)>.<base64url(signature)>
+// Works with WebCrypto in browsers and Node >= 20 (globalThis.crypto).
+
+const PREFIX = 'ABAPTB-';
+const ALG = { name: 'ECDSA', namedCurve: 'P-256' };
+const SIG = { name: 'ECDSA', hash: 'SHA-256' };
+const subtle = () => globalThis.crypto.subtle;
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+function b64url(bytes) {
+  let s = '';
+  const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  for (const b of arr) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function unb64url(s) {
+  if (typeof s !== 'string' || !/^[A-Za-z0-9_-]*$/.test(s)) throw new Error('bad base64url');
+  const pad = s.length % 4 === 0 ? '' : '='.repeat(4 - (s.length % 4));
+  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + pad);
+  return Uint8Array.from(bin, c => c.charCodeAt(0));
+}
+
+/** Generate a key pair; both halves are returned as JWK objects (private.json / embedded public). */
+async function generateKeyPair() {
+  const kp = await subtle().generateKey(ALG, true, ['sign', 'verify']);
+  return {
+    publicKey: await subtle().exportKey('jwk', kp.publicKey),
+    privateKey: await subtle().exportKey('jwk', kp.privateKey),
+  };
+}
+
+async function issueLicense(payload, privateJwk) {
+  const body = { iat: Math.floor(Date.now() / 1000), ...payload };
+  const key = await subtle().importKey('jwk', privateJwk, ALG, false, ['sign']);
+  const data = enc.encode(JSON.stringify(body));
+  const sig = await subtle().sign(SIG, key, data);
+  return `${PREFIX}${b64url(data)}.${b64url(sig)}`;
+}
+
+function splitKey(key) {
+  if (typeof key !== 'string') return null;
+  const k = key.trim();
+  if (!k.startsWith(PREFIX)) return null;
+  const parts = k.slice(PREFIX.length).split('.');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+  return parts;
+}
+
+/** Decode the payload without checking the signature (for display only). */
+function parseLicense(key) {
+  try {
+    const parts = splitKey(key);
+    if (!parts) return null;
+    return JSON.parse(dec.decode(unb64url(parts[0])));
+  } catch { return null; }
+}
+
+async function verifyLicense(key, publicJwk, now = Math.floor(Date.now() / 1000)) {
+  const parts = splitKey(key);
+  if (!parts) return { valid: false, reason: 'malformed' };
+  let payload, data, sig;
+  try {
+    data = unb64url(parts[0]);
+    sig = unb64url(parts[1]);
+    payload = JSON.parse(dec.decode(data));
+  } catch { return { valid: false, reason: 'malformed' }; }
+  let ok = false;
+  try {
+    const pub = await subtle().importKey('jwk', publicJwk, ALG, false, ['verify']);
+    ok = await subtle().verify(SIG, pub, sig, data);
+  } catch { ok = false; }
+  if (!ok) return { valid: false, reason: 'bad-signature', payload };
+  if (payload.exp && now > payload.exp) return { valid: false, reason: 'expired', payload };
+  return { valid: true, payload };
+}
+
+// ---- src/gumroad.mjs ----
+// Gumroad license verification (unauthenticated endpoint, callable from the browser).
+// Docs: POST https://api.gumroad.com/v2/licenses/verify  product_id, license_key, increment_uses_count
+
+const GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
+const KEY_RE = /^[0-9A-F]{8}-[0-9A-F]{8}-[0-9A-F]{8}-[0-9A-F]{8}$/i;
+
+function looksLikeGumroadKey(key) {
+  return KEY_RE.test(String(key || '').trim());
+}
+
+async function verifyGumroadLicense(key, opts = {}) {
+  const productId = opts.productId || '';
+  const fetchFn = opts.fetch || globalThis.fetch;
+  const licenseKey = String(key || '').trim();
+  if (!productId) return { valid: false, reason: 'not-configured' };
+  if (!looksLikeGumroadKey(licenseKey)) return { valid: false, reason: 'malformed' };
+  const body = new URLSearchParams({ product_id: productId, license_key: licenseKey, increment_uses_count: 'false' });
+  let resp, data;
+  try {
+    resp = await fetchFn(GUMROAD_VERIFY_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
+    data = await resp.json();
+  } catch {
+    return { valid: false, reason: 'network' };
+  }
+  if (!resp.ok || !data || data.success !== true) return { valid: false, reason: resp && resp.status === 404 ? 'not-found' : 'invalid', message: data && data.message };
+  const p = data.purchase || {};
+  for (const flag of ['refunded', 'disputed', 'chargebacked']) if (p[flag] === true) return { valid: false, reason: flag };
+  return { valid: true, payload: { email: p.email || '', plan: 'pro', source: 'gumroad', iat: Math.floor(Date.now() / 1000), key: licenseKey } };
+}
+
+// ---- src/app.mjs ----
+// Application state: tool dispatch, free-tier limits, license activation/persistence.
+
+
+
+
+
+
+const FREE_LIMITS = Object.freeze({ ddicFields: 8, fixtureRows: 5, codeLines: 40 });
+const STORAGE_KEY = 'abaptb.license';
+const GRACE_SECONDS = 7 * 24 * 3600; // offline grace for Gumroad keys
+
+function firstLines(text, n) {
+  const lines = String(text || '').replace(/\r/g, '').split('\n');
+  return { text: lines.slice(0, n).join('\n'), total: lines.length };
+}
+
+function createApp(cfg = {}) {
+  const storage = cfg.storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+  const publicKey = cfg.publicKey || null;
+  const gumroadProductId = cfg.gumroadProductId || '';
+  const fetchFn = cfg.fetch || globalThis.fetch;
+  const now = cfg.now || (() => Math.floor(Date.now() / 1000));
+  let license = null; // { key, payload, verifiedAt }
+
+  const save = () => { if (!storage) return; license ? storage.setItem(STORAGE_KEY, JSON.stringify(license)) : storage.removeItem(STORAGE_KEY); };
+
+  async function verify(key) {
+    const k = String(key || '').trim();
+    if (looksLikeGumroadKey(k)) return verifyGumroadLicense(k, { productId: gumroadProductId, fetch: fetchFn });
+    if (k.startsWith('ABAPTB-')) {
+      if (!publicKey) return { valid: false, reason: 'not-configured' };
+      return verifyLicense(k, publicKey, now());
+    }
+    return { valid: false, reason: 'malformed' };
+  }
+
+  const api = {
+    isPro: () => !!license,
+    licenseInfo: () => (license ? { ...license.payload, verifiedAt: license.verifiedAt } : null),
+
+    async activate(key) {
+      const res = await verify(key);
+      if (res.valid) { license = { key: String(key).trim(), payload: res.payload, verifiedAt: now() }; save(); }
+      return res;
+    },
+
+    deactivate() { license = null; save(); },
+
+    /** Re-validate a stored key on startup. Gumroad keys keep working offline for a grace period. */
+    async restore() {
+      if (!storage) return false;
+      const raw = storage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      let stored;
+      try { stored = JSON.parse(raw); } catch { storage.removeItem(STORAGE_KEY); return false; }
+      const res = await verify(stored.key);
+      if (res.valid) { license = { key: stored.key, payload: res.payload, verifiedAt: now() }; save(); return true; }
+      if (res.reason === 'network' && stored.verifiedAt && now() - stored.verifiedAt < GRACE_SECONDS) { license = stored; return true; }
+      license = null; save();
+      return false;
+    },
+
+    /** Run a tool. Applies free-tier limits unless Pro. Returns { output, limited, used, total }. */
+    run(tool, input, opts = {}) {
+      const pro = !!license;
+      switch (tool) {
+        case 'types':
+        case 'fieldcat': {
+          const fields = parseDdic(input);
+          const used = pro ? fields : fields.slice(0, FREE_LIMITS.ddicFields);
+          const output = tool === 'types' ? toTypes(used, opts) : toFieldcat(used, opts);
+          return { output, limited: used.length < fields.length, used: used.length, total: fields.length };
+        }
+        case 'fixture': {
+          const lines = String(input || '').replace(/\r/g, '').split('\n').filter(l => l.trim() !== '');
+          const total = Math.max(0, lines.length - 1);
+          const kept = pro ? lines : lines.slice(0, FREE_LIMITS.fixtureRows + 1);
+          const used = Math.max(0, kept.length - 1);
+          return { output: toValueConstructor(kept.join('\n'), opts), limited: used < total, used, total };
+        }
+        case 'modernize':
+        case 'format': {
+          const { text, total } = firstLines(input, pro ? Infinity : FREE_LIMITS.codeLines);
+          const used = pro ? total : Math.min(total, FREE_LIMITS.codeLines);
+          const output = tool === 'modernize' ? modernizeSelect(text) : formatCase(text, opts);
+          return { output, limited: used < total, used, total };
+        }
+        default:
+          throw new Error(`unknown tool: ${tool}`);
+      }
+    },
+  };
+  return api;
+}
+
+
+// ---- src/ui.mjs ----
+// Browser UI wiring. Depends on CONFIG (injected by the build) and the modules bundled before it.
+
+const $ = id => document.getElementById(id);
+const app = createApp({ publicKey: CONFIG.publicKey, gumroadProductId: CONFIG.gumroadProductId });
+
+const SAMPLES = {
+  ddic: `Field\tKey\tData element\tData Type\tLength\tDecimal\tShort Description
+MANDT\tX\tMANDT\tCLNT\t3\t0\tClient
+MATNR\tX\tMATNR\tCHAR\t40\t0\tMaterial Number
+MTART\t\tMTART\tCHAR\t4\t0\tMaterial Type
+MATKL\t\tMATKL\tCHAR\t9\t0\tMaterial Group
+MEINS\t\tMEINS\tUNIT\t3\t0\tBase Unit of Measure
+NTGEW\t\tNTGEW\tQUAN\t13\t3\tNet Weight
+ERSDA\t\tERSDA\tDATS\t8\t0\tCreated On`,
+  fixture: `MATNR\tMTART\tMEINS\tNTGEW
+000000000000000001\tFERT\tST\t12.500
+000000000000000002\tHALB\tKG\t3.000
+000000000000000003\tROH\tST\t0.250`,
+  modernize: `SELECT matnr mtart meins
+  FROM mara
+  INTO CORRESPONDING FIELDS OF TABLE lt_mara
+  WHERE mtart = lv_mtart
+    AND matnr IN s_matnr.
+
+SELECT SINGLE maktx FROM makt INTO lv_maktx
+  WHERE matnr = lv_matnr AND spras = sy-langu.`,
+  format: `data: lt_mara type standard table of mara,
+      ls_mara type mara.
+select * from mara into table lt_mara up to 10 rows.
+loop at LT_MARA into LS_MARA.
+  write: / ls_mara-MATNR, ls_mara-MTART. " Material Type
+endloop.
+lv_msg = |Rows: { LINES( lt_mara ) }|.`,
+};
+
+const ICON_CHECK = '<svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+const ICON_INFO = '<svg class="icon" viewBox="0 0 24 24" style="margin-top:2px"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
+
+function toast(msg) {
+  const t = $('toast'); t.innerHTML = `${ICON_CHECK}<span></span>`; t.lastChild.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+function showCount(el, res, one, many) {
+  el.textContent = res.total ? plural(res.used, one, many) : '';
+}
+
+function showNotice(el, res, one, many) {
+  if (!res.limited) { el.hidden = true; el.textContent = ''; return; }
+  el.hidden = false;
+  el.innerHTML = `${ICON_INFO}<div class="alert-body"><span><strong>Free plan limit.</strong> Converted the first ${plural(res.used, one, many)} of ${res.total}.</span>` +
+    `<span><a href="${CONFIG.buyUrl}" target="_blank" rel="noopener">Get Pro for ${CONFIG.priceLabel}</a> · <a href="#" data-goto="pro">Enter a key</a></span></div>`;
+}
+
+const runners = {
+  ddic() {
+    const mode = $('ddicMode').value;
+    const opts = { structName: $('ddicStruct').value.trim() || 'ty_s_data', useRollname: $('ddicRoll').checked, refTable: $('ddicRef').value.trim(), style: mode === 'fieldcat-classic' ? 'classic' : 'value' };
+    const res = app.run(mode === 'types' ? 'types' : 'fieldcat', $('ddicIn').value, opts);
+    $('ddicOut').value = res.output; showCount($('ddicCount'), res, 'field', 'fields'); showNotice($('ddicNotice'), res, 'field', 'fields');
+  },
+  fixture() {
+    const opts = { varName: $('fixVar').value.trim() || 'lt_data', typeName: $('fixType').value.trim() || '#', inline: $('fixInline').checked, structure: $('fixStruct').checked, quoteAll: $('fixQuote').checked };
+    const res = app.run('fixture', $('fixIn').value, opts);
+    $('fixOut').value = res.output; showCount($('fixCount'), res, 'row', 'rows'); showNotice($('fixNotice'), res, 'row', 'rows');
+  },
+  modernize() {
+    const res = app.run('modernize', $('modIn').value, {});
+    $('modOut').value = res.output; showCount($('modCount'), res, 'line', 'lines'); showNotice($('modNotice'), res, 'line', 'lines');
+  },
+  format() {
+    const res = app.run('format', $('fmtIn').value, { keywordCase: $('fmtKw').value, identifierCase: $('fmtId').value });
+    $('fmtOut').value = res.output; showCount($('fmtCount'), res, 'line', 'lines'); showNotice($('fmtNotice'), res, 'line', 'lines');
+  },
+};
+const runAll = () => Object.values(runners).forEach(r => r());
+
+function selectTab(name, focus) {
+  document.querySelectorAll('[role=tab]').forEach(b => {
+    const on = b.dataset.tab === name;
+    b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+    if (on && focus) b.focus();
+  });
+  document.querySelectorAll('.panel').forEach(p => { p.hidden = p.id !== `panel-${name}`; });
+  try { localStorage.setItem('abaptb.tab', name); } catch {}
+}
+
+function renderPlan() {
+  const pro = app.isPro();
+  const pill = $('planPill'); pill.textContent = pro ? 'Pro' : 'Free'; pill.classList.toggle('pro', pro);
+  $('goPro').textContent = pro ? 'License' : 'Get Pro';
+  const info = app.licenseInfo();
+  $('licActive').hidden = !pro;
+  if (pro && info) $('licEmail').textContent = info.email || 'this browser';
+  runAll();
+}
+
+const REASONS = {
+  malformed: 'That does not look like a license key. Paste the key exactly as it appears in your email.',
+  'bad-signature': 'This key is not valid.',
+  expired: 'This key has expired.',
+  'not-found': 'This key does not belong to ABAP Toolbox.',
+  invalid: 'The key could not be verified.',
+  refunded: 'This key belongs to a refunded purchase.',
+  disputed: 'This key belongs to a disputed purchase.',
+  chargebacked: 'This key belongs to a charged-back purchase.',
+  network: 'Could not reach the license server. Check your connection and try again.',
+  'not-configured': 'License checks are not set up on this copy of the app.',
+};
+
+async function activate() {
+  const btn = $('licActivate'), msg = $('licMsg');
+  btn.disabled = true; msg.className = 'lic-msg'; msg.textContent = 'Checking…';
+  const res = await app.activate($('licInput').value);
+  btn.disabled = false;
+  if (res.valid) { msg.className = 'lic-msg ok'; msg.textContent = 'Pro is active. All limits are removed.'; $('licInput').value = ''; }
+  else { msg.className = 'lic-msg bad'; msg.textContent = REASONS[res.reason] || 'Activation failed.'; }
+  renderPlan();
+}
+
+function init() {
+  $('limFields').textContent = String(FREE_LIMITS.ddicFields);
+  $('limRows').textContent = String(FREE_LIMITS.fixtureRows);
+  $('limLines').textContent = String(FREE_LIMITS.codeLines);
+  $('ddicIn').value = SAMPLES.ddic; $('fixIn').value = SAMPLES.fixture; $('modIn').value = SAMPLES.modernize; $('fmtIn').value = SAMPLES.format;
+
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  tabs.forEach(b => {
+    b.addEventListener('click', () => selectTab(b.dataset.tab));
+    b.addEventListener('keydown', e => {
+      const i = tabs.indexOf(b);
+      if (e.key === 'ArrowRight') { e.preventDefault(); selectTab(tabs.at((i + 1) % tabs.length).dataset.tab, true); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); selectTab(tabs.at(i - 1).dataset.tab, true); }
+    });
+  });
+  $('goPro').addEventListener('click', () => selectTab('pro'));
+  document.body.addEventListener('click', e => {
+    const go = e.target.closest('[data-goto]'); if (go) { e.preventDefault(); selectTab(go.dataset.goto); }
+    const cp = e.target.closest('[data-copy]');
+    if (cp) {
+      const text = $(cp.dataset.copy).value;
+      const fallback = () => { $(cp.dataset.copy).select(); toast('Press Ctrl+C to copy'); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard')).catch(fallback); else fallback();
+    }
+    const cl = e.target.closest('[data-clear]'); if (cl) { $(cl.dataset.clear).value = ''; runAll(); $(cl.dataset.clear).focus(); }
+  });
+  document.querySelectorAll('textarea:not([readonly]), .options input, .options select').forEach(el => {
+    el.addEventListener('input', runAll); el.addEventListener('change', runAll);
+  });
+  $('licActivate').addEventListener('click', activate);
+  $('licInput').addEventListener('keydown', e => { if (e.key === 'Enter') activate(); });
+  $('licDeactivate').addEventListener('click', () => { app.deactivate(); $('licMsg').textContent = ''; renderPlan(); });
+
+  let tab = 'ddic'; try { tab = localStorage.getItem('abaptb.tab') || 'ddic'; } catch {}
+  selectTab(document.querySelector(`[data-tab="${tab}"]`) ? tab : 'ddic');
+  renderPlan();
+  app.restore().then(renderPlan).catch(() => {});
+}
+init();
+
+</script>
+</body>
+</html>
