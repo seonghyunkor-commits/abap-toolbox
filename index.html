@@ -1035,6 +1035,7 @@ function createApp(cfg = {}) {
 
   async function verify(key) {
     const k = String(key || '').trim();
+    if (!k) return { valid: false, reason: 'empty' };
     if (looksLikeGumroadKey(k)) return verifyGumroadLicense(k, { productId: gumroadProductId, fetch: fetchFn });
     if (k.startsWith('ABAPTB-')) {
       if (!publicKey) return { valid: false, reason: 'not-configured' };
@@ -1204,6 +1205,7 @@ function renderPlan() {
 }
 
 const REASONS = {
+  empty: 'Paste your license key first.',
   malformed: 'That does not look like a license key. Paste the key exactly as it appears in your email.',
   'bad-signature': 'This key is not valid.',
   expired: 'This key has expired.',
@@ -1218,6 +1220,11 @@ const REASONS = {
 
 async function activate() {
   const btn = $('licActivate'), msg = $('licMsg');
+  if (!$('licInput').value.trim()) {
+    msg.className = app.isPro() ? 'lic-msg ok' : 'lic-msg bad';
+    msg.textContent = app.isPro() ? 'Pro is already active on this browser.' : REASONS.empty;
+    return;
+  }
   btn.disabled = true; msg.className = 'lic-msg'; msg.textContent = 'Checking…';
   const res = await app.activate($('licInput').value);
   btn.disabled = false;
